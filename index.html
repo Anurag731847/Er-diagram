@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBMS Designer - AI & Voice Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@viz-js/viz@3.2.4/lib/viz-standalone.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.6); }
+        }
+        
+        @keyframes float-card {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes mic-glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.6),
+                            0 0 40px rgba(239, 68, 68, 0.4),
+                            0 0 60px rgba(239, 68, 68, 0.2);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.8),
+                            0 0 60px rgba(239, 68, 68, 0.6),
+                            0 0 90px rgba(239, 68, 68, 0.4);
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+        
+        body {
+            position: relative;
+            background: linear-gradient(-45deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 90%, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        @keyframes float-reverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(20px) rotate(-5deg); }
+        }
+        
+        .glass-shape {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .glass-shape-1 {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .glass-shape-2 {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: -50px;
+            animation: float-reverse 10s ease-in-out infinite;
+        }
+        
+        .glass-shape-3 {
+            width: 150px;
+            height: 150px;
+            top: 80%;
+            left: 10%;
+            animation: float 12s ease-in-out infinite;
+        }
+        
+        .glass-shape-4 {
+            width: 250px;
+            height: 250px;
+            top: 20%;
+            right: 15%;
+            animation: float-reverse 9s ease-in-out infinite;
+        }
+        
+        .main-card {
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 0.6s ease-out, float-card 6s ease-in-out infinite;
+            backdrop-filter: blur(20px) saturate(180%);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15),
+                        0 10px 30px rgba(0, 0, 0, 0.1),
+                        0 0 0 1px rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(102, 126, 234, 0.3);
+            letter-spacing: -1px;
+        }
+        
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .database-icon {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .database-icon::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            animation: rotate-icon 10s linear infinite;
+            opacity: 0.1;
+        }
+        
+        .database-icon svg {
+            width: 50px;
+            height: 50px;
+            fill: url(#iconGradient);
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.4));
+            animation: float-card 4s ease-in-out infinite;
+        }
+        
+        @keyframes rotate-icon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .title-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 10px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .subtitle-enhanced {
+            font-size: 1.1rem;
+            color: #6b7280;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .ai-section {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px solid;
+            border-image: linear-gradient(135deg, #667eea, #764ba2) 1;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1),
+                        0 5px 15px rgba(102, 126, 234, 0.08);
+            animation: float-card 8s ease-in-out infinite;
+        }
+        
+        .ai-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.25),
+                        0 8px 20px rgba(102, 126, 234, 0.15);
+        }
+        
+        .voice-button-active {
+            animation: mic-glow 2s ease-in-out infinite, pulse-ring 2s infinite;
+        }
+        
+        #voiceButton:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2),
+                        0 4px 10px rgba(102, 126, 234, 0.15);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4),
+                        0 8px 18px rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.2),
+                        0 4px 10px rgba(17, 153, 142, 0.15);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(17, 153, 142, 0.4),
+                        0 8px 18px rgba(17, 153, 142, 0.25);
+        }
+        
+        #erDiagram svg {
+            max-width: 100%;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+        
+        #erDiagram {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1),
+                        0 5px 15px rgba(0, 0, 0, 0.06);
+            animation: float-card 10s ease-in-out infinite;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes wave {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+        
+        .waveform-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 60px;
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(236, 72, 153, 0.1));
+            border-radius: 12px;
+            border: 2px solid rgba(239, 68, 68, 0.2);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+        }
+        
+        .wave-bar {
+            width: 4px;
+            height: 20%;
+            background: linear-gradient(180deg, #ef4444, #ec4899);
+            border-radius: 4px;
+            animation: wave 0.8s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+        
+        .wave-bar:nth-child(1) { animation-delay: 0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(8) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(9) { animation-delay: 0s; }
+        
+        .voice-assistant-animation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            border-radius: 16px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .mic-icon-animate {
+            font-size: 48px;
+            animation: mic-glow 2s ease-in-out infinite;
+        }
+        
+        .command-list {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+        
+        .command-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .command-badge {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen p-4">
+<!-- Floating Glass Shapes -->
+<div class="glass-shape glass-shape-1"></div>
+<div class="glass-shape glass-shape-2"></div>
+<div class="glass-shape glass-shape-3"></div>
+<div class="glass-shape glass-shape-4"></div>
+
+<div class="main-card p-8 rounded-2xl shadow-2xl w-full max-w-5xl">
+    <div class="text-center mb-8">
+        <div class="title-container">
+            <div class="database-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                    <path d="M3 5v4c0 1.657 4.03 3 9 3s9-1.343 9-3V5"/>
+                    <path d="M3 9v4c0 1.657 4.03 3 9 3s9-1.343 9-3V9"/>
+                    <path d="M3 13v4c0 1.657 4.03 3 9 3s9-1.343 9-3v-4"/>
+                </svg>
+            </div>
+            <h1 class="text-6xl font-extrabold gradient-text">DBMS Designer</h1>
+        </div>
+        <p class="subtitle-enhanced">Create stunning ER diagrams with AI & Voice Assistant</p>
+        <div class="title-badge">
+            <i class="fas fa-microphone-alt mr-2"></i> Voice Assistant Enabled
+        </div>
+    </div>
+
+    <!-- AI Generator Section -->
+    <div class="ai-section mb-8 p-6 rounded-xl">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-robot text-purple-500"></i>
+            <span>AI-Powered ER Diagram Generator</span>
+        </h3>
+        
+        <div class="command-list mb-4">
+            <p class="font-semibold text-gray-700 mb-2">Voice Commands:</p>
+            <div class="command-item">
+                <span class="command-badge">Say</span>
+                <span>"Create a database for an online store with customers, products, orders, and payments"</span>
+            </div>
+            <div class="command-item">
+                <span class="command-badge">Say</span>
+                <span>"Clear" to reset the input field</span>
+            </div>
+        </div>
+        
+        <div class="mb-4">
+            <label class="block text-base font-semibold text-gray-1000 mb-2 flex items-center gap-2">
+                <i class="fas fa-keyboard text-blue-500"></i>
+                <span>Describe your database requirements:</span>
+            </label>
+            <div class="relative">
+                <textarea id="aiRequirements" rows="4" 
+                          placeholder="Type here OR click the microphone to speak your requirements...\n\nExample: Create a database for an online store with customers, products, orders, and payments"
+                          class="w-full p-4 pr-14 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 text-base shadow-sm transition-all"></textarea>
+                <button id="voiceButton" class="absolute right-3 top-3 p-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-full hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-lg transform hover:scale-110" title="Click to speak">
+                    <i class="fas fa-microphone text-xl"></i>
+                </button>
+            </div>
+            <div id="voiceStatus" class="mt-3 hidden"></div>
+            <!-- Waveform Visualizer -->
+            <div id="waveformVisualizer" class="hidden mt-4 voice-assistant-animation">
+                <div class="mic-icon-animate"><i class="fas fa-microphone"></i></div>
+                <div class="waveform-container">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+                <p class="text-sm font-semibold text-gray-700"><i class="fas fa-music mr-1"></i> Voice detected - Listening...</p>
+            </div>
+        </div>
+        <button id="generateAI" class="btn-success w-full p-4 text-white rounded-xl font-bold text-lg shadow-lg transform transition-all hover:scale-[1.02]">
+            <i class="fas fa-magic mr-2"></i>
+            Generate ER Diagram with AI
+        </button>
+    </div>
+
+    <!-- Divider -->
+    <div class="flex items-center gap-4 my-8">
+        <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
+        <span class="text-gray-500 font-semibold">OR</span>
+        <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-300 to-transparent"></div>
+    </div>
+    
+    <!-- Dropdown -->
+    <div class="mb-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-100">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <i class="fas fa-database text-blue-500"></i>
+            <span>Pre-built DBMS Examples</span>
+        </h3>
+        <div class="flex flex-col sm:flex-row gap-4 items-center">
+            <select id="projectSelect" class="p-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 w-full sm:flex-1 text-base font-medium shadow-sm">
+                <option value="">-- Select a Project --</option>
+                <option value="library"><i class="fas fa-book mr-2"></i> Library Management System</option>
+                <option value="college"><i class="fas fa-graduation-cap mr-2"></i> College Database Management System</option>
+                <option value="hospital"><i class="fas fa-hospital mr-2"></i> Hospital Management System</option>
+                <option value="railway"><i class="fas fa-train mr-2"></i> Railway Reservation System</option>
+            </select>
+            <button id="loadButton" class="btn-primary p-3 px-6 text-white rounded-xl font-bold shadow-lg w-full sm:w-auto transform transition-all hover:scale-[1.02]">
+                <i class="fas fa-download mr-2"></i>
+                Load Example
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-12">
+        <div class="loading-spinner mx-auto mb-4"></div>
+        <p class="text-gray-700 text-lg font-bold"><i class="fas fa-spinner fa-spin mr-2"></i> Generating your ER diagram...</p>
+        <p class="text-gray-500 mt-2">This may take a few seconds</p>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsContainer" class="hidden">
+        <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white p-6 rounded-t-xl">
+            <h2 class="text-3xl font-extrabold flex items-center gap-3">
+                <i class="fas fa-project-diagram"></i>
+                <span>Generated ER Diagram</span>
+            </h2>
+        </div>
+        <div id="erDiagram" class="mb-8 p-6 bg-white border-2 border-purple-100 rounded-b-xl shadow-xl"></div>
+        <div class="bg-gradient-to-r from-green-500 to-teal-500 text-white p-6 rounded-t-xl mt-8">
+            <h2 class="text-3xl font-extrabold flex items-center gap-3">
+                <i class="fas fa-table"></i>
+                <span>Database Tables</span>
+            </h2>
+        </div>
+        <div id="formattedTables" class="mb-8 p-6 bg-white border-2 border-green-100 rounded-b-xl shadow-xl"></div>
+        <div class="bg-gradient-to-r from-gray-700 to-gray-900 text-white p-6 rounded-t-xl">
+            <h2 class="text-3xl font-extrabold flex items-center gap-3">
+                <i class="fas fa-code"></i>
+                <span>SQL Schema Code</span>
+            </h2>
+        </div>
+        <div class="bg-gray-900 text-green-400 p-6 rounded-b-xl overflow-x-auto border-2 border-gray-700 shadow-xl">
+            <pre id="sqlCode" class="text-sm font-mono"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    // prettier DOT-based ER diagrams styled to look like classical ER notation (rectangles, ovals, diamond, rounded meta boxes)
+    const projects = {
+      library: {
+        erDiagram: `
+    digraph Library {
+      rankdir=LR;
+      graph [pad="0.1", nodesep="0.4", ranksep="0.6", margin="0", size="10,6!"];
+      node [fontname="Helvetica", fontsize=10];
+    
+      // Entities
+      Student [label="Student", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      Book [label="Book", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      
+      // Relationship diamond
+      Issue [label="Issue", shape=diamond, style="filled", fillcolor="#fff2cc", width=0.8, height=0.8];
+    
+      // Student Attributes (Primary Key with underline)
+      Stu_Id [label=<<U>Stu_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Stu_Name [label="Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Email [label="Email", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Phone [label="Phone", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Address [label="Address", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_DOB [label="DOB", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+    
+      // Book Attributes (Primary Key with underline, Author as multi-valued with double border)
+      Book_Id [label=<<U>Book_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Title [label="Title", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Author [label="Authors", shape=ellipse, style="filled", fillcolor="#fff3cd", peripheries=2];
+      ISBN [label="ISBN", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Publisher [label="Publisher", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Year [label="Year", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Copies [label="Copies", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+    
+      // Issue Relationship Attributes
+      Issue_Date [label="Issue_Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Return_Date [label="Return_Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Fine [label=<<I>Fine</I>>, shape=ellipse, style="filled,dashed", fillcolor="#e2e3e5"];
+    
+      // Rank constraints
+      { rank = same; Stu_Id; Stu_Name; Stu_Email; Stu_Phone; Stu_Address; Stu_DOB; }
+      { rank = same; Student; }
+      { rank = same; Issue; Issue_Date; Return_Date; Fine; }
+      { rank = same; Book; }
+      { rank = same; Book_Id; Title; Author; ISBN; Publisher; Year; Copies; }
+    
+      // Student Attribute Connections
+      Stu_Id -> Student [arrowhead=none];
+      Stu_Name -> Student [arrowhead=none];
+      Stu_Email -> Student [arrowhead=none];
+      Stu_Phone -> Student [arrowhead=none];
+      Stu_Address -> Student [arrowhead=none];
+      Stu_DOB -> Student [arrowhead=none];
+    
+      // Book Attribute Connections
+      Book_Id -> Book [arrowhead=none];
+      Title -> Book [arrowhead=none];
+      Author -> Book [arrowhead=none];
+      ISBN -> Book [arrowhead=none];
+      Publisher -> Book [arrowhead=none];
+      Year -> Book [arrowhead=none];
+      Copies -> Book [arrowhead=none];
+    
+      // Relationship with cardinality labels
+      Student -> Issue [label="1", arrowhead=none];
+      Issue -> Book [label="N", arrowhead=none];
+      
+      // Issue Relationship Attributes
+      Issue_Date -> Issue [arrowhead=none];
+      Return_Date -> Issue [arrowhead=none];
+      Fine -> Issue [arrowhead=none, style=dashed];
+    }
+        `,
+        sqlSchema: `
+    CREATE TABLE Book (
+      Book_ID INT PRIMARY KEY,
+      Title VARCHAR(100),
+      Author VARCHAR(100),
+      Publisher VARCHAR(100)
+    );
+    
+    CREATE TABLE Member (
+      Member_ID INT PRIMARY KEY,
+      Name VARCHAR(100),
+      Address VARCHAR(200),
+      Phone VARCHAR(15)
+    );
+    
+    CREATE TABLE Issue (
+      Issue_ID INT PRIMARY KEY,
+      Book_ID INT,
+      Member_ID INT,
+      Issue_Date DATE,
+      Return_Date DATE,
+      FOREIGN KEY (Book_ID) REFERENCES Book(Book_ID),
+      FOREIGN KEY (Member_ID) REFERENCES Member(Member_ID)
+    );
+        `
+      },
+    
+      college: {
+        erDiagram: `
+    digraph College {
+      rankdir=LR;
+      graph [pad="0.1", nodesep="0.4", ranksep="0.6", margin="0", size="10,6!"];
+      node [fontname="Helvetica", fontsize=10];
+    
+      // Entities (rectangles)
+      Student [label="Student", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      Course  [label="Course",  shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+    
+      // Relationship diamond
+      Enrolls [label="Enrolls", shape=diamond, style="filled", fillcolor="#fff2cc", width=0.8, height=0.8];
+    
+      // Student Attributes (Primary Key underlined)
+      Stu_Id   [label=<<U>Student_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Stu_Name [label="Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Email [label="Email", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_DOB  [label="DOB",  shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Dept [label="Department", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_Semester [label="Semester", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stu_GPA [label=<<I>GPA</I>>, shape=ellipse, style="filled,dashed", fillcolor="#e2e3e5"];
+    
+      // Course Attributes (Primary Key underlined, Prerequisites as multi-valued)
+      Cou_Id   [label=<<U>Course_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Cou_Name [label="Course_Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Credits [label="Credits", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Instructor [label="Instructor", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Prerequisites [label="Prerequisites", shape=ellipse, style="filled", fillcolor="#fff3cd", peripheries=2];
+      Max_Capacity [label="Max_Capacity", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+    
+      // Enrollment Relationship Attributes
+      Enroll_Date [label="Enroll_Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Grade [label="Grade", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Attendance [label=<<I>Attendance%</I>>, shape=ellipse, style="filled,dashed", fillcolor="#e2e3e5"];
+    
+      // Rank constraints
+      { rank = same; Stu_Id; Stu_Name; Stu_Email; Stu_DOB; Stu_Dept; Stu_Semester; Stu_GPA; }
+      { rank = same; Student; }
+      { rank = same; Enrolls; Enroll_Date; Grade; Attendance; }
+      { rank = same; Course; }
+      { rank = same; Cou_Id; Cou_Name; Credits; Instructor; Prerequisites; Max_Capacity; }
+    
+      // Student Attribute Connections
+      Stu_Id -> Student [arrowhead=none];
+      Stu_Name -> Student [arrowhead=none];
+      Stu_Email -> Student [arrowhead=none];
+      Stu_DOB -> Student [arrowhead=none];
+      Stu_Dept -> Student [arrowhead=none];
+      Stu_Semester -> Student [arrowhead=none];
+      Stu_GPA -> Student [arrowhead=none, style=dashed];
+    
+      // Course Attribute Connections
+      Cou_Id -> Course [arrowhead=none];
+      Cou_Name -> Course [arrowhead=none];
+      Credits -> Course [arrowhead=none];
+      Instructor -> Course [arrowhead=none];
+      Prerequisites -> Course [arrowhead=none];
+      Max_Capacity -> Course [arrowhead=none];
+    
+      // Relationship with cardinality labels (M:N)
+      Student -> Enrolls [label="M", arrowhead=none];
+      Enrolls -> Course [label="N", arrowhead=none];
+      
+      // Enrollment Relationship Attributes
+      Enroll_Date -> Enrolls [arrowhead=none];
+      Grade -> Enrolls [arrowhead=none];
+      Attendance -> Enrolls [arrowhead=none, style=dashed];
+    }
+        `,
+        sqlSchema: `
+    CREATE TABLE Department (
+      Dept_ID INT PRIMARY KEY,
+      Dept_Name VARCHAR(100),
+      HOD VARCHAR(100)
+    );
+    
+    CREATE TABLE Student (
+      Student_ID INT PRIMARY KEY,
+      Name VARCHAR(100),
+      Dept_ID INT,
+      Semester INT,
+      FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+    );
+    
+    CREATE TABLE Course (
+      Course_ID INT PRIMARY KEY,
+      Course_Name VARCHAR(100),
+      Credits INT,
+      Dept_ID INT,
+      FOREIGN KEY (Dept_ID) REFERENCES Department(Dept_ID)
+    );
+    
+    CREATE TABLE Enrollment (
+      Enroll_ID INT PRIMARY KEY,
+      Student_ID INT,
+      Course_ID INT,
+      Grade CHAR(2),
+      FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID),
+      FOREIGN KEY (Course_ID) REFERENCES Course(Course_ID)
+    );
+        `
+      },
+    
+      hospital: {
+        erDiagram: `
+    digraph Hospital {
+      rankdir=LR;
+      graph [pad="0.1", nodesep="0.4", ranksep="0.6", margin="0", size="10,6!"];
+      node [fontname="Helvetica", fontsize=10];
+    
+      Patient [label="Patient", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      Doctor  [label="Doctor",  shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      
+      // Relationship diamond
+      Consults [label="Consults", shape=diamond, style="filled", fillcolor="#fff2cc", width=0.8, height=0.8];
+    
+      // Patient Attributes (Primary Key underlined, Allergies as multi-valued)
+      PatientID [label=<<U>Patient_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Pat_Name [label="Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pat_Age [label=<<I>Age</I>>, shape=ellipse, style="filled,dashed", fillcolor="#e2e3e5"];
+      Pat_DOB [label="DOB", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pat_Gender [label="Gender", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pat_Phone [label="Phone", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pat_Address [label="Address", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pat_Allergies [label="Allergies", shape=ellipse, style="filled", fillcolor="#fff3cd", peripheries=2];
+    
+      // Doctor Attributes (Primary Key underlined, Qualifications as multi-valued)
+      DoctorID [label=<<U>Doctor_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Doc_Name [label="Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Specialization [label="Specialization", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Doc_Phone [label="Phone", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Experience [label="Experience", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Qualifications [label="Qualifications", shape=ellipse, style="filled", fillcolor="#fff3cd", peripheries=2];
+      Consultation_Fee [label="Consultation_Fee", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+    
+      // Appointment Relationship Attributes
+      Appt_Date [label="Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Appt_Time [label="Time", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Diagnosis [label="Diagnosis", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Prescription [label="Prescription", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+    
+      // Rank constraints
+      { rank = same; PatientID; Pat_Name; Pat_Age; Pat_DOB; Pat_Gender; Pat_Phone; Pat_Address; Pat_Allergies; }
+      { rank = same; Patient; }
+      { rank = same; Consults; Appt_Date; Appt_Time; Diagnosis; Prescription; }
+      { rank = same; Doctor; }
+      { rank = same; DoctorID; Doc_Name; Specialization; Doc_Phone; Experience; Qualifications; Consultation_Fee; }
+    
+      // Patient Attribute Connections
+      PatientID -> Patient [arrowhead=none];
+      Pat_Name -> Patient [arrowhead=none];
+      Pat_Age -> Patient [arrowhead=none, style=dashed];
+      Pat_DOB -> Patient [arrowhead=none];
+      Pat_Gender -> Patient [arrowhead=none];
+      Pat_Phone -> Patient [arrowhead=none];
+      Pat_Address -> Patient [arrowhead=none];
+      Pat_Allergies -> Patient [arrowhead=none];
+    
+      // Doctor Attribute Connections
+      DoctorID -> Doctor [arrowhead=none];
+      Doc_Name -> Doctor [arrowhead=none];
+      Specialization -> Doctor [arrowhead=none];
+      Doc_Phone -> Doctor [arrowhead=none];
+      Experience -> Doctor [arrowhead=none];
+      Qualifications -> Doctor [arrowhead=none];
+      Consultation_Fee -> Doctor [arrowhead=none];
+    
+      // Relationship with cardinality labels (M:N)
+      Patient -> Consults [label="M", arrowhead=none];
+      Consults -> Doctor [label="N", arrowhead=none];
+      
+      // Appointment Relationship Attributes
+      Appt_Date -> Consults [arrowhead=none];
+      Appt_Time -> Consults [arrowhead=none];
+      Diagnosis -> Consults [arrowhead=none];
+      Prescription -> Consults [arrowhead=none];
+    }
+        `,
+        sqlSchema: `
+    CREATE TABLE Doctor (
+      Doctor_ID INT PRIMARY KEY,
+      Name VARCHAR(100),
+      Specialization VARCHAR(100),
+      Phone VARCHAR(15)
+    );
+    
+    CREATE TABLE Patient (
+      Patient_ID INT PRIMARY KEY,
+      Name VARCHAR(100),
+      Age INT,
+      Gender VARCHAR(10),
+      Address VARCHAR(200)
+    );
+    
+    CREATE TABLE Appointment (
+      Appt_ID INT PRIMARY KEY,
+      Patient_ID INT,
+      Doctor_ID INT,
+      Date DATE,
+      Diagnosis VARCHAR(200),
+      FOREIGN KEY (Patient_ID) REFERENCES Patient(Patient_ID),
+      FOREIGN KEY (Doctor_ID) REFERENCES Doctor(Doctor_ID)
+    );
+        `
+      },
+    
+      railway: {
+        erDiagram: `
+    digraph Railway {
+      rankdir=LR;
+      graph [pad="0.1", nodesep="0.4", ranksep="0.6", margin="0", size="10,6!"];
+      node [fontname="Helvetica", fontsize=10];
+    
+      Train [label="Train", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      Passenger [label="Passenger", shape=rectangle, style="filled,rounded", fillcolor="#ffffff", width=1.0, height=0.4];
+      
+      // Relationship diamond
+      Books [label="Books", shape=diamond, style="filled", fillcolor="#fff2cc", width=0.8, height=0.8];
+    
+      // Train Attributes (Primary Key underlined, Stops as multi-valued)
+      TrainNo [label=<<U>Train_No</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Train_Name [label="Train_Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Source [label="Source", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Destination [label="Destination", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Departure_Time [label="Departure_Time", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Arrival_Time [label="Arrival_Time", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Total_Seats [label="Total_Seats", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Stops [label="Stops", shape=ellipse, style="filled", fillcolor="#fff3cd", peripheries=2];
+    
+      // Passenger Attributes (Primary Key underlined)
+      PassID [label=<<U>Passenger_ID</U>>, shape=ellipse, style="filled", fillcolor="#d4edda", fontcolor="#155724"];
+      Pass_Name [label="Name", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pass_Age [label="Age", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pass_Gender [label="Gender", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pass_Phone [label="Phone", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      Pass_Email [label="Email", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+      ID_Proof [label="ID_Proof", shape=ellipse, style="filled", fillcolor="#e6f4ea"];
+    
+      // Reservation Relationship Attributes
+      Booking_Date [label="Booking_Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Journey_Date [label="Journey_Date", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Seat_No [label="Seat_No", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Class [label="Class", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+      Fare [label=<<I>Fare</I>>, shape=ellipse, style="filled,dashed", fillcolor="#e2e3e5"];
+      Status [label="Status", shape=ellipse, style="filled", fillcolor="#f8d7da"];
+    
+      // Rank constraints
+      { rank = same; TrainNo; Train_Name; Source; Destination; Departure_Time; Arrival_Time; Total_Seats; Stops; }
+      { rank = same; Train; }
+      { rank = same; Books; Booking_Date; Journey_Date; Seat_No; Class; Fare; Status; }
+      { rank = same; Passenger; }
+      { rank = same; PassID; Pass_Name; Pass_Age; Pass_Gender; Pass_Phone; Pass_Email; ID_Proof; }
+    
+      // Train Attribute Connections
+      TrainNo -> Train [arrowhead=none];
+      Train_Name -> Train [arrowhead=none];
+      Source -> Train [arrowhead=none];
+      Destination -> Train [arrowhead=none];
+      Departure_Time -> Train [arrowhead=none];
+      Arrival_Time -> Train [arrowhead=none];
+      Total_Seats -> Train [arrowhead=none];
+      Stops -> Train [arrowhead=none];
+    
+      // Passenger Attribute Connections
+      PassID -> Passenger [arrowhead=none];
+      Pass_Name -> Passenger [arrowhead=none];
+      Pass_Age -> Passenger [arrowhead=none];
+      Pass_Gender -> Passenger [arrowhead=none];
+      Pass_Phone -> Passenger [arrowhead=none];
+      Pass_Email -> Passenger [arrowhead=none];
+      ID_Proof -> Passenger [arrowhead=none];
+    
+      // Relationship with cardinality labels (M:N)
+      Train -> Books [label="M", arrowhead=none];
+      Books -> Passenger [label="N", arrowhead=none];
+      
+      // Reservation Relationship Attributes
+      Booking_Date -> Books [arrowhead=none];
+      Journey_Date -> Books [arrowhead=none];
+      Seat_No -> Books [arrowhead=none];
+      Class -> Books [arrowhead=none];
+      Fare -> Books [arrowhead=none, style=dashed];
+      Status -> Books [arrowhead=none];
+    }
+        `,
+        sqlSchema: `
+    CREATE TABLE Train (
+      Train_No INT PRIMARY KEY,
+      Train_Name VARCHAR(100),
+      Source VARCHAR(100),
+      Destination VARCHAR(100)
+    );
+    
+    CREATE TABLE Passenger (
+      Passenger_ID INT PRIMARY KEY,
+      Name VARCHAR(100),
+      Age INT,
+      Gender VARCHAR(10)
+    );
+    
+    CREATE TABLE Reservation (
+      Res_ID INT PRIMARY KEY,
+      Train_No INT,
+      Passenger_ID INT,
+      Date DATE,
+      Seat_No VARCHAR(10),
+      Class VARCHAR(20),
+      FOREIGN KEY (Train_No) REFERENCES Train(Train_No),
+      FOREIGN KEY (Passenger_ID) REFERENCES Passenger(Passenger_ID)
+    );
+        `
+      }
+    }; // end projects
+    
+    // DOM Elements
+    const select = document.getElementById('projectSelect');
+    const button = document.getElementById('loadButton');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('resultsContainer');
+    const erDiv = document.getElementById('erDiagram');
+    const formattedTables = document.getElementById('formattedTables');
+    const sqlPre = document.getElementById('sqlCode');
+    const aiRequirements = document.getElementById('aiRequirements');
+    const generateAI = document.getElementById('generateAI');
+    const voiceButton = document.getElementById('voiceButton');
+    const voiceStatus = document.getElementById('voiceStatus');
+    const waveformVisualizer = document.getElementById('waveformVisualizer');
+    
+    // Gemini API Key (pre-configured)
+    const GEMINI_API_KEY = 'AIzaSyCHf6z5fg6p-S5l_-8FphiNMn4yil5vldg';
+    
+    // Voice Assistant Variables (using Web Speech API)
+    let recognition = null;
+    let isRecording = false;
+    
+    // Function to render diagram
+    async function renderDiagram(erDiagram, sqlSchema) {
+      loading.classList.remove('hidden');
+      results.classList.add('hidden');
+      erDiv.innerHTML = '';
+      formattedTables.innerHTML = '';
+      sqlPre.textContent = '';
+    
+      try {
+        const result = await Viz.instance().then(viz => viz.renderSVGElement(erDiagram));
+        const svg = result;
+        erDiv.appendChild(svg);
+        renderFormattedTables(sqlSchema);
+        sqlPre.textContent = sqlSchema.trim();
+        results.classList.remove('hidden');
+      } catch (err) {
+        console.error(err);
+        erDiv.innerHTML = '<p class="text-red-500">Failed to render ER diagram. See console for details.</p>';
+        results.classList.remove('hidden');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+    
+    // Hardcoded examples
+    button.addEventListener('click', async () => {
+      const choice = select.value;
+      if (!choice) { alert("Please select a project first!"); return; }
+      const data = projects[choice];
+      await renderDiagram(data.erDiagram, data.sqlSchema);
+    });
+    
+    // Initialize Web Speech API
+    function initializeSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      
+      if (!SpeechRecognition) {
+        voiceStatus.textContent = 'Speech recognition not supported in this browser. Try Chrome or Edge.';
+        voiceStatus.className = 'text-sm mt-2 text-red-600';
+        voiceStatus.classList.remove('hidden');
+        voiceButton.disabled = true;
+        return;
+      }
+      
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      
+      let finalTranscript = '';
+      
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            // Check for "clear" command
+            const normalizedTranscript = transcript.toLowerCase().trim();
+            if (normalizedTranscript === 'clear' || normalizedTranscript === 'clear the dialogue box' || normalizedTranscript.includes('clear dialogue') || normalizedTranscript.includes('clear text')) {
+              finalTranscript = '';
+              aiRequirements.value = '';
+              voiceStatus.textContent = 'Text cleared! Continue speaking...';
+              voiceStatus.className = 'text-sm mt-2 text-green-600';
+              setTimeout(() => {
+                voiceStatus.textContent = 'Listening... Speak now! Click again to stop';
+                voiceStatus.className = 'text-sm mt-2 text-red-600 font-semibold animate-pulse';
+              }, 1500);
+              return;
+            }
+            finalTranscript += transcript + ' ';
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        
+        aiRequirements.value = finalTranscript + interimTranscript;
+      };
+      
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        isRecording = false;
+        voiceButton.innerHTML = '<i class="fas fa-microphone text-xl"></i>';
+        voiceButton.className = 'absolute right-3 top-3 p-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-full hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-lg transform hover:scale-110';
+        
+        // Hide waveform on error
+        waveformVisualizer.classList.add('hidden');
+        
+        if (event.error === 'no-speech') {
+          voiceStatus.textContent = 'No speech detected. Please try again.';
+          voiceStatus.className = 'text-sm mt-2 text-yellow-600';
+        } else {
+          voiceStatus.textContent = `Error: ${event.error}`;
+          voiceStatus.className = 'text-sm mt-2 text-red-600';
+        }
+      };
+      
+      recognition.onend = () => {
+        if (isRecording) {
+          // Restart if still recording (handles auto-stop)
+          recognition.start();
+        }
+      };
+    }
+    
+    // Initialize on page load
+    initializeSpeechRecognition();
+    
+    // Voice Assistant - Record and Transcribe with Web Speech API
+    voiceButton.addEventListener('click', () => {
+      if (!recognition) {
+        alert('Speech recognition not available in this browser. Please use Chrome or Edge.');
+        return;
+      }
+      
+      if (!isRecording) {
+        // Start recording
+        aiRequirements.value = ''; // Clear previous text
+        
+        try {
+          recognition.start();
+          isRecording = true;
+          
+          voiceButton.innerHTML = '<i class="fas fa-stop text-xl"></i>';
+          voiceButton.className = 'voice-button-active absolute right-3 top-3 p-3 bg-gray-700 text-white rounded-full transition-all duration-300';
+          voiceStatus.textContent = '🔴 Listening... Speak now! Click again to stop';
+          voiceStatus.className = 'text-sm mt-2 text-red-600 font-semibold animate-pulse';
+          voiceStatus.classList.remove('hidden');
+          
+          // Show waveform visualizer
+          waveformVisualizer.classList.remove('hidden');
+          
+        } catch (err) {
+          console.error('Speech recognition error:', err);
+          alert('Could not start speech recognition. Please try again.');
+        }
+      } else {
+        // Stop recording
+        recognition.stop();
+        isRecording = false;
+        
+        voiceButton.innerHTML = '<i class="fas fa-microphone text-xl"></i>';
+        voiceButton.className = 'absolute right-3 top-3 p-3 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-full hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-lg transform hover:scale-110';
+        
+        // Hide waveform visualizer
+        waveformVisualizer.classList.add('hidden');
+        
+        const transcribedText = aiRequirements.value.trim();
+        
+        if (transcribedText) {
+          voiceStatus.textContent = 'Transcription complete! Generating ER diagram...';
+          voiceStatus.className = 'text-sm mt-2 text-green-600';
+          
+          // Automatically trigger generation
+          setTimeout(() => {
+            generateAI.click();
+          }, 1000);
+        } else {
+          voiceStatus.textContent = 'No speech detected. Please try again.';
+          voiceStatus.className = 'text-sm mt-2 text-yellow-600';
+        }
+      }
+    });
+    
+    // AI Generator
+    generateAI.addEventListener('click', async () => {
+      const requirements = aiRequirements.value.trim();
+      if (!requirements) {
+        alert('Please describe your database requirements');
+        return;
+      }
+      
+      generateAI.disabled = true;
+      generateAI.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Generating...';
+      loading.classList.remove('hidden');
+      results.classList.add('hidden');
+      
+      try {
+        const prompt = `You are an expert database designer. Generate an ER diagram in DOT format (Graphviz) and SQL schema.
+
+CRITICAL: 
+- Start with "graph ERDiagram {" (use "graph" NOT "digraph")
+- Use ONLY ASCII characters. No unicode, no em-dashes, no smart quotes
+- Use simple hyphens (-) and regular quotes (")
+- For edges use: NodeA -- NodeB [attributes];
+
+Follow these strict rules for CLASSIC GREEN ER DIAGRAM styling:
+1. Use rankdir=TB for top-to-bottom layout
+2. graph [pad="0.3", nodesep="0.6", ranksep="0.8", margin="0"];
+3. fontsize=11, fontname="Arial" for all nodes
+4. ENTITIES: shape=rectangle, style="filled", fillcolor="#e8f5e9", color="#2e7d32", penwidth=2, fontcolor="#1b5e20"
+5. RELATIONSHIPS: shape=diamond, style="filled", fillcolor="#e8f5e9", color="#2e7d32", penwidth=2, fontcolor="#1b5e20"
+6. PRIMARY KEYS: shape=ellipse, style="filled", fillcolor="#c8e6c9", color="#2e7d32", penwidth=2, label=<<U>Name</U>>
+7. REGULAR ATTRIBUTES: shape=ellipse, style="filled", fillcolor="#e8f5e9", color="#2e7d32"
+8. MULTI-VALUED: peripheries=2
+9. DERIVED: style="filled,dashed"
+10. ALL EDGES: color="#2e7d32", penwidth=1.5, arrowhead=none
+11. Node names: use simple alphanumeric names (no spaces, no special chars except underscore)
+12. Return ONLY valid JSON: {"erDiagram": "graph ERDiagram {...}", "sqlSchema": "CREATE TABLE..."}
+13. NO markdown blocks, NO explanations
+
+User Requirements: ${requirements}`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 8192 }
+          })
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error?.message || 'API request failed');
+        }
+
+        const data = await response.json();
+        const content = data.candidates[0].content.parts[0].text.trim();
+        
+        let parsed;
+        try {
+          const cleaned = content.replace(/json\n?|\n?/g, '').trim();
+          parsed = JSON.parse(cleaned);
+        } catch (e) {
+          console.error('Failed to parse response:', content);
+          throw new Error('Invalid response format from API');
+        }
+
+        if (!parsed.erDiagram || !parsed.sqlSchema) {
+          throw new Error('Response missing required fields');
+        }
+
+        // Log the generated diagram for debugging
+        console.log('Generated ER Diagram:', parsed.erDiagram);
+        console.log('Generated SQL Schema:', parsed.sqlSchema);
+        
+        // Clean up any invalid characters from the DOT diagram
+        let cleanedDiagram = parsed.erDiagram
+          .replace(/[−–—]/g, '-')  // Replace various dash characters with regular dash
+          .replace(/[""]/g, '"')   // Replace smart quotes with regular quotes
+          .replace(/['']/g, "'")   // Replace smart apostrophes
+          .replace(/[\u200B-\u200D\uFEFF]/g, '') // Remove zero-width characters
+          .replace(/digraph\s+/g, 'graph ');  // Change digraph to graph (undirected) for ER diagrams
+
+        await renderDiagram(cleanedDiagram, parsed.sqlSchema);
+        
+      } catch (err) {
+        console.error('Generation error:', err);
+        alert(`Error: ${err.message}`);
+      } finally {
+        loading.classList.add('hidden');
+        generateAI.disabled = false;
+        generateAI.innerHTML = '<i class="fas fa-magic mr-2"></i> Generate with AI';
+      }
+    });
+    
+    /* copy your previous renderFormattedTables function here (same as your earlier code) */
+    function renderFormattedTables(sqlSchema) {
+      formattedTables.innerHTML = '';
+      const createTableRegex = /CREATE TABLE\s+(\w+)\s*\(([^;]+?)\);/gmi;
+      let match;
+      while ((match = createTableRegex.exec(sqlSchema)) !== null) {
+        const tableName = match[1];
+        const columnsString = match[2];
+        const tableDiv = document.createElement('div');
+        tableDiv.className = 'bg-white shadow-md rounded-lg p-4 mb-4';
+
+        const title = document.createElement('h3');
+        title.className = 'text-lg font-bold text-gray-800 mb-2';
+        title.textContent = `Table: ${tableName}`;
+        tableDiv.appendChild(title);
+
+        const tableEl = document.createElement('table');
+        tableEl.className = 'w-full text-left table-auto';
+
+        const thead = document.createElement('thead');
+        thead.className = 'bg-gray-200 text-gray-600 uppercase text-sm leading-normal';
+        thead.innerHTML = `
+          <tr>
+            <th class="py-2 px-4 text-left">Column Name</th>
+            <th class="py-2 px-4 text-left">Data Type</th>
+            <th class="py-2 px-4 text-left">Constraints</th>
+          </tr>`;
+        tableEl.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        tbody.className = 'text-gray-600 text-sm font-light';
+        const columns = columnsString.split(',').map(col => col.trim()).filter(col => col);
+        columns.forEach(column => {
+          const row = document.createElement('tr');
+          const parts = column.match(/(\w+)\s+([A-Z0-9_()]+)\s*(.*)?/i);
+          if (parts) {
+            const colName = parts[1];
+            const dataType = parts[2];
+            const constraints = parts[3] ? parts[3].trim() : '';
+            row.innerHTML = `
+              <td class="py-2 px-4 border-b border-gray-200">${colName}</td>
+              <td class="py-2 px-4 border-b border-gray-200">${dataType}</td>
+              <td class="py-2 px-4 border-b border-gray-200">${constraints}</td>`;
+            tbody.appendChild(row);
+          }
+        });
+        tableEl.appendChild(tbody);
+        tableDiv.appendChild(tableEl);
+        formattedTables.appendChild(tableDiv);
+      }
+    }
+    
+    window.onload = () => {
+      erDiv.innerHTML = '<p class="text-center text-gray-400">Select a project and click Load.</p>';
+      sqlPre.textContent = '';
+    };
+</script>    
+</body>
+</html>
